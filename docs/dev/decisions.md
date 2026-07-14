@@ -1,71 +1,49 @@
-# Decisions
+# 项目决策记录
 
-> L2 | Parent: `AGENTS.md`
+> 层级：L2  
+> 父级文档：`AGENTS.md`  
+> 维护者与个人 IP：Jason Wang
 
-## D001 - True Solar Time Uses Birthplace Matching
+## D001 - 使用出生地匹配完成真太阳时校正
 
-Users should not need to know longitude, latitude, or minute-level correction
-details. The app accepts a normal birthplace text input and resolves it against a
-local coordinate dataset. The UI should keep this approachable for ordinary users.
+普通用户不应被要求理解经纬度或分钟级校正。应用接受常规出生地文本，并通过本地坐标数据进行匹配。
 
-Consequence: improvements should prefer better matching, aliases, and clear
-fallbacks over asking users for raw coordinates.
+影响：后续优化应优先提升别名、城市覆盖和错误提示，而不是要求用户手动输入经纬度。
 
-## D002 - Coordinate Data Is Local
+## D002 - 坐标数据优先本地化
 
-The app uses local coordinate data from `88250/city-geo` instead of relying on a
-network geocoding API for every chart calculation.
+出生地坐标数据保存在本地，避免每次排盘都依赖第三方地理编码服务。
 
-Reasons:
+原因：
 
-- Works without a third-party API key.
-- Avoids leaking birth location queries to an external service.
-- Keeps chart generation deterministic.
+- 不强制用户申请额外 API Key。
+- 减少出生地查询外传。
+- 提高排盘流程的确定性。
 
-Consequence: dataset license and source attribution must remain tracked under
-`docs/licenses/`.
+影响：数据来源和许可证需要持续保留在 `docs/licenses/`。
 
-## D003 - Deployment Uses a Mirror Repository
+## D003 - AI 解读必须基于命盘和知识库
 
-`ruijayfeng/ziwei` is the development source. `ruijayfeng/zwknows` is the fork or
-mirror connected to Vercel. The source repository syncs to the deployment mirror
-through GitHub Actions.
+AI 报告应由命盘结构、星曜、宫位、四化、大限、流年和本地知识库共同约束。
 
-Consequence: Vercel does not need to point at the source repository. Sync failures
-should be debugged in GitHub Actions first, then by checking refs:
+影响：新增报告类型时，需要先整理可检索的上下文，再设计提示词，避免空泛输出。
 
-```powershell
-git ls-remote origin refs/heads/main
-git ls-remote zwknows refs/heads/main
-```
+## D004 - 文档是交付物的一部分
 
-## D004 - Sync Workflow Is Source-Repository Scoped
+有意义的代码、流程、功能或产品表达变更，都需要同步更新文档。
 
-The sync workflow includes a repository guard so other forks do not push to the
-user's deployment mirror.
+影响：完成工作时不能只看代码通过，还要确保 README、开发文档或模块说明与实际行为一致。
 
-Consequence: keep this condition unless the deployment model changes:
+## D005 - 个人 IP 统一为 Jason Wang
 
-```yaml
-if: github.repository == 'ruijayfeng/ziwei'
-```
+项目 README、产品介绍、维护者说明和对外表达统一使用 Jason Wang。
 
-## D005 - Documentation Is Part of the Deliverable
+影响：发现旧作者名、旧个人品牌、旧仓库口径时，应在不影响开源许可证和第三方署名的前提下改为 Jason Wang。
 
-Every meaningful implementation change must update development documentation in
-the same change set. This keeps agent context cheap and prevents project memory
-from living only inside chat history.
+## D006 - PDF 导出优先保证可读性
 
-Consequence: do not mark future work complete until the relevant docs are updated.
+命理报告的 PDF 不是单纯截图归档，而是用户可能反复阅读和分享的正式交付物。
 
-## D006 - GitHub Templates Enforce Development Discipline
+影响：导出器应优先保证字号、行高、边距、分页和图表完整性。报告类内容和图表类内容可以使用不同导出模式。
 
-GitHub issue and pull request templates are used to make scope, verification, and
-documentation impact explicit before work is accepted.
-
-Consequence: feature, bug, and task issues should identify documentation impact.
-Pull requests must treat documentation updates as part of the same deliverable as
-code and tests.
-
-[PROTOCOL]: Add a new decision when a choice affects future implementation,
-deployment, product behavior, or contributor workflow.
+[PROTOCOL] 当某个选择会影响未来实现、产品行为、部署或协作流程时，新增决策。

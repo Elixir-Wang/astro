@@ -9,7 +9,7 @@
    - 深色玻璃态 Tooltip
    ============================================================ */
 
-import { useState, useMemo, useCallback } from 'react'
+import { useState, useMemo, useCallback, useRef } from 'react'
 import {
   ComposedChart,
   Bar,
@@ -31,6 +31,7 @@ import {
   type LifetimeKLinePoint,
 } from '@/lib/fortune-score'
 import { type LLMConfig } from '@/lib/llm'
+import { exportElementToPdf } from '@/lib/export-pdf'
 
 /* ============================================================
    自定义 Tooltip (深色玻璃态)
@@ -214,8 +215,10 @@ export function LifeKLine() {
   const { klineCache, setKlineCache } = useContentCacheStore()
 
   const [isGenerating, setIsGenerating] = useState(false)
+  const [exportingPdf, setExportingPdf] = useState(false)
   const [progress, setProgress] = useState('')
   const [selectedPoint, setSelectedPoint] = useState<LifetimeKLinePoint | null>(null)
+  const reportRef = useRef<HTMLDivElement>(null)
 
   // LLM 配置
   const llmConfig: LLMConfig = useMemo(() => {
@@ -310,6 +313,23 @@ export function LifeKLine() {
     }
   }, [])
 
+  const handleDownloadPdf = useCallback(async () => {
+    if (!reportRef.current || !birthInfo) return
+
+    setExportingPdf(true)
+    try {
+      await exportElementToPdf(reportRef.current, {
+        filename: `紫微人生K线-${birthInfo.year}.pdf`,
+        title: '紫微人生 K 线',
+        layout: 'visual',
+      })
+    } catch (error) {
+      console.error('K 线 PDF 导出失败', error)
+    } finally {
+      setExportingPdf(false)
+    }
+  }, [birthInfo])
+
   /* ------------------------------------------------------------
      渲染
      ------------------------------------------------------------ */
@@ -360,6 +380,17 @@ export function LifeKLine() {
         </div>
       ) : (
         <>
+          <div className="flex justify-end">
+            <button
+              onClick={handleDownloadPdf}
+              disabled={exportingPdf}
+              className="px-4 py-2 rounded-lg text-sm bg-white/5 border border-white/10 text-text-secondary hover:bg-white/10 transition-colors disabled:opacity-50"
+            >
+              {exportingPdf ? '生成 PDF 中...' : '下载 PDF'}
+            </button>
+          </div>
+
+          <div ref={reportRef} className="space-y-6">
           {/* ─── K 线图 ─── */}
           <div className="relative p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] backdrop-blur-sm">
             {/* 顶部发光线 */}
@@ -532,6 +563,7 @@ export function LifeKLine() {
               </div>
             </div>
           )}
+          </div>
         </>
       )}
     </div>

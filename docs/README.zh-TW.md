@@ -1,51 +1,29 @@
-# 紫微知道
+# 紫微命理分析系统文档
 
-<p align="center">
-  <img width="820" alt="紫微知道" src="./assets/logo.zh-TW.svg" />
-</p>
+> 维护者与个人 IP：Jason Wang
 
-<p align="center">
-  <strong>現代化的紫微斗數命盤分析工具</strong>
-</p>
+本文件名保留 `README.zh-TW.md`，用于兼容旧链接；内容已统一改为简体中文。
 
-<p align="center">
-  精準排盤 · AI 深度解讀 · 年度運勢 · 雙人合盤 · 人生 K 線
-</p>
+## 项目目标
 
-## 概覽
+项目希望把紫微斗数命盘做成一个现代、清晰、可自部署的命理分析工具。它既保留传统命理中的宫位、星曜、四化和运限逻辑，也提供 AI 报告、图表和 PDF 下载。
 
-紫微知道把傳統紫微斗數知識、現代前端互動和多模型 AI 能力整合到一個可自部署的 Web 應用中。
+## 核心流程
 
-它不只是展示命盤，而是圍繞「看得懂、用得上、方便分享」這三件事，提供更完整的分析體驗。
-
-## 功能特性
-
-- **精準排盤** - 基於 `iztro`，支援完整十二宮配置與傳統安星邏輯
-- **AI 命盤解讀** - 提供結構化的命盤分析，支援多模型接入
-- **年度運勢** - 結合限流疊宮與月度趨勢，呈現階段性變化
-- **雙人合盤** - 支援四化互飛、關係匹配與互動分析
-- **人生 K 線** - 以可視化方式展示長期運勢走勢
-- **分享卡片** - 一鍵生成適合傳播的命格金句卡
-
-## 快速開始
-
-```bash
-git clone https://github.com/ruijayfeng/ziwei.git
-cd ziwei/app
-npm install
-npm run dev
+```text
+出生信息
+  ↓
+真太阳时校正
+  ↓
+紫微命盘
+  ↓
+知识库检索
+  ↓
+AI 命理解读
+  ↓
+页面展示与 PDF 下载
 ```
 
-## 部署
+## Jason Wang 的项目表达
 
-### Vercel
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/ruijayfeng/ziwei&project-name=ziwei&root-directory=app)
-
-### Cloudflare Pages
-
-[![Deploy to Cloudflare Pages](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/ruijayfeng/ziwei)
-
-## 設定
-
-在應用內開啟設定，即可配置 LLM API。支援 OpenAI-compatible 介面，也可配置 Kimi、Gemini、Claude、DeepSeek 等服務。
+本项目的文档、产品说明和对外展示统一使用 Jason Wang 作为个人 IP。后续如增加官网、课程、服务说明或产品介绍，也应保持这一口径。

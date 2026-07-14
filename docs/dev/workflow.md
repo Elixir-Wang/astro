@@ -1,117 +1,77 @@
-# Workflow
+# 开发工作流
 
-> L2 | Parent: `AGENTS.md`
+> 层级：L2  
+> 父级文档：`AGENTS.md`  
+> 维护者与个人 IP：Jason Wang
 
-## Local Development
+## 本地开发
 
-From `app/`:
+从 `app/` 目录启动：
 
 ```powershell
 npm run dev
 ```
 
-Use the local URL printed by Vite. If a frontend behavior changes, verify it in a
-browser when practical.
+使用 Vite 输出的本地地址访问应用。涉及前端交互、PDF、图表或分享图的改动，应尽量在浏览器中验收。
 
-## Verification
-
-From `app/`:
+## 验证命令
 
 ```powershell
+cd app
 npm run lint
 npm run test
 npm run build
 ```
 
-For deployment mirror workflow edits:
+定向测试示例：
 
 ```powershell
-npm run test -- sync-zwknows
+npm run test -- true-solar-time
+npm run test -- retrieve
 ```
 
-## Documentation Gate
+## 文档检查
 
-Before finishing any meaningful change, update the matching development document:
+完成有意义的改动前，检查是否需要同步更新：
 
-- `docs/dev/progress.md` for current status, shipped work, risks, and verification.
-- `docs/dev/project-map.md` for structure, module ownership, or data flow.
-- `docs/dev/decisions.md` for durable product or technical choices.
-- `docs/dev/workflow.md` for commands, release, GitHub, or Vercel process.
-- `app/AGENTS.md` for app-level module and testing guidance.
+- `README.md`
+- `app/README.md`
+- `AGENTS.md`
+- `app/AGENTS.md`
+- `docs/dev/progress.md`
+- `docs/dev/project-map.md`
+- `docs/dev/decisions.md`
+- `docs/dev/workflow.md`
 
-Then check:
+然后查看状态：
 
 ```powershell
 git diff --stat
 git status --short --branch
 ```
 
-## GitHub Issue Rules
+## PDF 验收流程
 
-Use GitHub issue templates for incoming work:
+PDF 相关改动建议检查：
 
-- Bug reports must include symptom, reproduction steps, expected behavior, area,
-  and documentation impact.
-- Feature requests must include problem, smallest useful solution, acceptance
-  criteria, area, and documentation impact.
-- Development tasks must include scope, likely files or modules, verification
-  plan, and documentation-as-code checklist.
+- 命盘解读 PDF：正文是否可读，标题层级是否清晰。
+- 年度运势 PDF：长文分页是否自然。
+- 双人合盘 PDF：报告内容是否完整。
+- 人生 K 线 PDF：图表是否完整，没有裁切或压缩过度。
 
-Issues may start as rough notes, but implementation work should not begin until
-scope, verification, and documentation impact are clear enough to execute.
+## 发布前建议
 
-## Pull Request Rules
-
-Every PR must fill out `.github/PULL_REQUEST_TEMPLATE.md`.
-
-The documentation-as-code checklist is part of review. A PR that changes behavior,
-architecture, workflow, deployment, data sources, or development process without
-matching documentation is incomplete.
-
-For code changes, include fresh verification evidence. If a command is not run,
-state the reason in the PR.
-
-## GitHub Sync to Vercel Repository
-
-Source repo: `ruijayfeng/ziwei`
-
-Deployment mirror: `ruijayfeng/zwknows`
-
-The workflow `.github/workflows/sync-zwknows.yml` runs on pushes to `main`.
-It pushes source `main` to `zwknows/main` with `--force-with-lease`.
-
-Required GitHub secret on `ruijayfeng/ziwei`:
-
-```text
-ZWKNOWS_SYNC_TOKEN
-```
-
-The token must have access to `ruijayfeng/zwknows` and include permissions needed
-to update workflow files, currently `repo` and `workflow` for a classic PAT.
-
-## Sync Debugging
-
-Check recent runs:
+发布或交付前建议至少运行：
 
 ```powershell
-gh run list --repo ruijayfeng/ziwei --workflow "Sync zwknows deployment repository" --limit 3 --json databaseId,status,conclusion,headSha,url
+cd app
+npm run build
 ```
 
-Inspect a run:
+如改动涉及计算逻辑，再运行相关测试或全量测试。
 
-```powershell
-gh run view <run-id> --repo ruijayfeng/ziwei --json status,conclusion,attempt,headSha,url
-gh run view <run-id> --repo ruijayfeng/ziwei --log
-```
+## 对外口径
 
-Compare refs:
+文档、产品介绍、演示说明和个人 IP 统一使用 **Jason Wang**。除第三方依赖署名和许可证声明外，不使用旧作者或旧品牌作为项目主体。
 
-```powershell
-git ls-remote origin refs/heads/main
-git ls-remote zwknows refs/heads/main
-```
-
-Both refs should match after a successful sync.
-
-[PROTOCOL]: Update this file when commands, CI, GitHub, Vercel, or release flow
-changes.
+[PROTOCOL] 当命令、验证方式、发布流程或文档规则变化时，更新本文件。

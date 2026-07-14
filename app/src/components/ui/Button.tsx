@@ -65,6 +65,7 @@ export function Button({
 
   return (
     <button
+      type={props.type ?? 'button'}
       className={`${baseStyles} ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
       disabled={disabled}
       {...props}

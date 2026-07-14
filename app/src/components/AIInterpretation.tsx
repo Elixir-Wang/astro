@@ -10,6 +10,7 @@ import { useChartStore, useSettingsStore, useContentCacheStore } from '@/stores'
 import { extractKnowledge, buildPromptContext } from '@/knowledge'
 import { buildGuidancePromptContext } from '@/knowledge-db'
 import { streamChat, type ChatMessage, type LLMConfig } from '@/lib/llm'
+import { exportElementToPdf } from '@/lib/export-pdf'
 import { Button } from '@/components/ui'
 
 /* ------------------------------------------------------------
@@ -129,7 +130,9 @@ export function AIInterpretation() {
   const [loading, setLoading] = useState(false)
   // 是否正在输出动画
   const [animating, setAnimating] = useState(false)
+  const [exportingPdf, setExportingPdf] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const reportRef = useRef<HTMLDivElement>(null)
 
   // 组件挂载时，如果有缓存则直接显示
   useEffect(() => {
@@ -254,6 +257,22 @@ ${guidanceContext}
     }
   }, [chart, birthInfo, provider, currentSettings, enableThinking, enableWebSearch, searchApiKey, startAnimation, setAiInterpretation])
 
+  const handleDownloadPdf = useCallback(async () => {
+    if (!reportRef.current || !birthInfo) return
+
+    setExportingPdf(true)
+    try {
+      await exportElementToPdf(reportRef.current, {
+        filename: `紫微命盘解读-${birthInfo.year}.pdf`,
+        title: '紫微命盘解读',
+      })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'PDF 生成失败，请重试')
+    } finally {
+      setExportingPdf(false)
+    }
+  }, [birthInfo])
+
   if (!chart) return null
 
   return (
@@ -318,25 +337,41 @@ ${guidanceContext}
 
       {/* 解读内容 - 书法字体 + Markdown 渲染 */}
       {displayText && (
-        <div
-          className="
-            prose prose-invert max-w-none
-            text-text-secondary text-lg lg:text-xl leading-loose
-          "
-          style={{ fontFamily: 'var(--font-brush)' }}
-        >
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm]}
-            components={MarkdownComponents}
-          >
-            {displayText}
-          </ReactMarkdown>
-
-          {/* 光标指示器 */}
-          {animating && (
-            <span className="inline-block w-0.5 h-5 bg-gold/80 animate-pulse ml-0.5 align-middle" />
+        <>
+          {!loading && !animating && (
+            <div className="flex justify-end mb-4">
+              <Button
+                onClick={handleDownloadPdf}
+                disabled={exportingPdf}
+                size="sm"
+                variant="ghost"
+              >
+                {exportingPdf ? '生成 PDF 中...' : '下载 PDF'}
+              </Button>
+            </div>
           )}
-        </div>
+
+          <div
+            ref={reportRef}
+            className="
+              prose prose-invert max-w-none
+              text-text-secondary text-lg lg:text-xl leading-loose
+            "
+            style={{ fontFamily: 'var(--font-brush)' }}
+          >
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              components={MarkdownComponents}
+            >
+              {displayText}
+            </ReactMarkdown>
+
+            {/* 光标指示器 */}
+            {animating && (
+              <span className="inline-block w-0.5 h-5 bg-gold/80 animate-pulse ml-0.5 align-middle" />
+            )}
+          </div>
+        </>
       )}
 
       {/* 加载占位 */}

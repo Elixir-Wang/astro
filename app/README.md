@@ -1,73 +1,69 @@
-# React + TypeScript + Vite
+# 紫微命理分析系统前端
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+> 维护者与个人 IP：Jason Wang
 
-Currently, two official plugins are available:
+本目录是紫微命理分析系统的前端应用，基于 React、TypeScript 和 Vite 构建。
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 应用职责
 
-## React Compiler
+前端负责完成从出生信息录入到命理报告生成的完整用户体验：
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. 录入出生年月日、时辰、性别和出生地。
+2. 使用本地数据匹配出生地经纬度，并进行真太阳时校正。
+3. 调用 `iztro` 生成紫微斗数命盘。
+4. 展示十二宫、星曜、四化、大限和流年信息。
+5. 组织命盘数据和本地知识库，生成 AI 解读提示词。
+6. 呈现命盘解读、年度运势、人生 K 线、双人合盘和分享卡片。
+7. 支持报告 PDF 下载。
 
-## Expanding the ESLint configuration
+## 开发命令
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev
+npm run build
+npm run test
+npm run lint
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## 核心目录
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```text
+src/
+├─ App.tsx              # 应用主入口
+├─ components/          # 业务组件
+│  ├─ chart/            # 命盘展示
+│  ├─ fortune/          # 年度运势
+│  ├─ kline/            # 人生 K 线
+│  ├─ match/            # 双人合盘
+│  ├─ share/            # 分享卡片
+│  └─ ui/               # 基础 UI
+├─ lib/                 # 领域工具
+├─ knowledge/           # 静态命理知识
+├─ knowledge-db/        # 结构化知识检索
+└─ stores/              # 全局状态
 ```
+
+## 命理数据流
+
+```text
+用户出生信息
+  ↓
+出生地匹配与真太阳时校正
+  ↓
+紫微斗数排盘
+  ↓
+命宫、十二宫、星曜、四化、大限、流年
+  ↓
+知识库检索
+  ↓
+AI 生成报告
+  ↓
+页面展示 / 分享卡片 / PDF 下载
+```
+
+## 注意事项
+
+- 命理结果用于文化研究、娱乐体验和自我观察，不应用作高风险决策依据。
+- 涉及 AI 模型的功能需要用户自行配置 API Key。
+- 重要功能改动后应运行 `npm run build`，必要时补充测试。

@@ -3,7 +3,7 @@
    分析两人命盘的契合度
    ============================================================ */
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { useSettingsStore } from '@/stores'
@@ -12,6 +12,7 @@ import { clampDayToMonth, getDayOptions, getMonthOptions, getYearOptions } from 
 import { extractKnowledge, buildPromptContext } from '@/knowledge'
 import { buildGuidancePromptContext } from '@/knowledge-db'
 import { streamChat, type ChatMessage, type LLMConfig } from '@/lib/llm'
+import { exportElementToPdf } from '@/lib/export-pdf'
 import { Button, Select } from '@/components/ui'
 
 /* ------------------------------------------------------------
@@ -212,7 +213,9 @@ export function MatchAnalysis() {
   })
   const [result, setResult] = useState('')
   const [loading, setLoading] = useState(false)
+  const [exportingPdf, setExportingPdf] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const reportRef = useRef<HTMLDivElement>(null)
 
   const handleAnalyze = useCallback(async () => {
     if (!currentSettings.apiKey) {
@@ -293,6 +296,22 @@ ${guidance2}
       setLoading(false)
     }
   }, [person1, person2, provider, currentSettings, enableThinking, enableWebSearch, searchApiKey])
+
+  const handleDownloadPdf = useCallback(async () => {
+    if (!reportRef.current) return
+
+    setExportingPdf(true)
+    try {
+      await exportElementToPdf(reportRef.current, {
+        filename: `紫微双人合盘-${person1.year}-${person2.year}.pdf`,
+        title: '紫微双人合盘',
+      })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'PDF 生成失败，请重试')
+    } finally {
+      setExportingPdf(false)
+    }
+  }, [person1.year, person2.year])
 
   return (
     <div className="animate-fade-in space-y-8 max-w-6xl mx-auto">
@@ -399,20 +418,36 @@ ${guidance2}
 
         {/* 分析结果 - 书法字体 + Markdown 渲染 */}
         {result && (
-          <div
-            className="
-              prose prose-invert max-w-none
-              text-text-secondary text-lg lg:text-xl leading-loose
-            "
-            style={{ fontFamily: 'var(--font-brush)' }}
-          >
-            <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
-              components={MarkdownComponents}
+          <>
+            {!loading && (
+              <div className="flex justify-end mb-4">
+                <Button
+                  onClick={handleDownloadPdf}
+                  disabled={exportingPdf}
+                  size="sm"
+                  variant="ghost"
+                >
+                  {exportingPdf ? '生成 PDF 中...' : '下载 PDF'}
+                </Button>
+              </div>
+            )}
+
+            <div
+              ref={reportRef}
+              className="
+                prose prose-invert max-w-none
+                text-text-secondary text-lg lg:text-xl leading-loose
+              "
+              style={{ fontFamily: 'var(--font-brush)' }}
             >
-              {result}
-            </ReactMarkdown>
-          </div>
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                components={MarkdownComponents}
+              >
+                {result}
+              </ReactMarkdown>
+            </div>
+          </>
         )}
       </div>
     </div>

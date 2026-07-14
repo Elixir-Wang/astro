@@ -1,27 +1,24 @@
-# App Agent Guide
+# 前端应用开发指南
 
-> L2 | Parent: `../AGENTS.md`
+> 层级：L2  
+> 父级文档：`../AGENTS.md`  
+> 维护者与个人 IP：Jason Wang
 
-## Scope
+本目录包含紫微命理分析系统的 Vite React 前端应用。修改 `app/` 下文件前，请先了解本指南。
 
-This directory contains the Vite React application. Read this file before
-modifying files under `app/`.
-
-## Tech Stack
+## 技术栈
 
 - React 19
 - TypeScript
 - Vite
-- Tailwind CSS 4
+- Tailwind CSS
 - Zustand
 - Vitest
 - ESLint
 - iztro
-- Vercel Analytics
+- html2canvas / jsPDF
 
-## Commands
-
-Run from `app/`:
+## 常用命令
 
 ```powershell
 npm run dev
@@ -30,63 +27,43 @@ npm run test
 npm run build
 ```
 
-Targeted examples:
+定向测试示例：
 
 ```powershell
 npm run test -- true-solar-time
 npm run test -- retrieve
-npm run test -- sync-zwknows
 ```
 
-## Member List
+## 主要模块
 
-`src/main.tsx`: React entry point and app mounting.
+- `src/main.tsx`：React 挂载入口。
+- `src/App.tsx`：应用主结构和页面组织。
+- `src/components/`：业务 UI 组件。
+- `src/components/chart/`：紫微命盘展示。
+- `src/components/fortune/`：年度运势。
+- `src/components/kline/`：人生 K 线。
+- `src/components/match/`：双人合盘。
+- `src/components/share/`：分享卡片。
+- `src/components/ui/`：基础 UI 组件。
+- `src/lib/`：出生日期、排盘、真太阳时、LLM、PDF 导出等工具。
+- `src/knowledge/`：静态命理知识。
+- `src/knowledge-db/`：结构化知识库和检索。
+- `src/stores/`：Zustand 状态边界。
 
-`src/App.tsx`: Top-level application composition.
+## 改动规则
 
-`src/components/`: Feature UI components. Keep deterministic calculation logic in
-`src/lib/` instead of embedding it in components.
+- UI 改动要保证非技术用户能顺畅完成录入、生成和下载。
+- 真太阳时和出生地匹配不应要求用户手动填写经纬度，除非未来明确增加高级模式。
+- 命理计算和数据转换优先放在 `src/lib/`，不要塞进组件。
+- AI 提示词应尽量基于命盘数据和知识库，避免空泛输出。
+- PDF、分享卡片等导出功能需要同时关注可读性和视觉完整性。
+- 重要行为变更需要更新相应文档。
 
-`src/components/ui/`: Small reusable UI primitives.
+## 验证建议
 
-`src/components/OpenSourceLinks.tsx`: GitHub repository and license links for
-open source attribution in the app shell.
+- 纯 UI 改动：运行 `npm run build`，必要时浏览器验收。
+- 计算逻辑改动：运行对应 Vitest 文件和 `npm run test`。
+- PDF/分享图改动：实际生成文件查看字号、裁切和分页。
+- 构建或依赖改动：运行 `npm run build`。
 
-`src/lib/`: Business helpers for date handling, astrology support, true solar
-time, birthplace data, LLM wiring, and scoring.
-
-`src/lib/true-solar-time.ts`: True solar time and birthplace matching logic.
-
-`src/lib/birthplace-data.json`: Local coordinate dataset used for birthplace
-matching.
-
-`src/knowledge-db/`: Structured guidance database and retrieval pipeline.
-
-`src/knowledge/`: Static domain knowledge used by the app.
-
-`src/stores/`: Zustand state boundaries.
-
-`tests/`: Tests that sit outside `src`, including workflow contract tests.
-
-## Change Rules
-
-- UI behavior changes should keep form flows usable for non-technical users.
-- True solar time changes must protect users from needing raw longitude, latitude,
-  or manual minute correction unless explicitly requested later.
-- Birthplace matching changes should be tested against realistic city input.
-- Workflow changes should keep the source repository guard and deployment mirror
-  intent intact.
-- Documentation changes are required for meaningful app behavior, module, command,
-  or workflow changes.
-
-## Verification Guide
-
-- Calculation helper change: run the matching targeted Vitest file and then
-  `npm run test`.
-- UI component change: run `npm run lint`, relevant tests, and browser-check the
-  changed flow when practical.
-- Build or dependency change: run `npm run build`.
-- GitHub workflow change: run `npm run test -- sync-zwknows`.
-
-[PROTOCOL]: Update this file when app structure, commands, key files, or app-level
-development rules change.
+[PROTOCOL] 当前端结构、关键模块、命令或验证方式变化时，更新本文件。

@@ -26,6 +26,87 @@ export interface StreamCallbacks {
   onError?: (error: Error) => void
 }
 
+const SIMPLIFIED_CHINESE_GUARD = `# 强制输出要求
+1. 除专有名词、星曜名称、API/模型名称外，最终回答必须全部使用简体中文。
+2. 不要输出英文解释、英文过渡句或英文小标题。
+3. 不要输出 <think>、</think> 或任何思考过程。
+4. 若上文资料里混有英文，也必须翻译或转述为自然的简体中文。
+5. 保持紫微斗数术语准确，术语后用简体中文解释。`
+
+function withChineseOutputGuard(messages: ChatMessage[]): ChatMessage[] {
+  const guarded = messages.map((message) => (
+    message.role === 'user'
+      ? {
+          ...message,
+          content: `${SIMPLIFIED_CHINESE_GUARD}\n\n${message.content}\n\n请再次确认：最终正文只能使用简体中文。`,
+        }
+      : message
+  ))
+
+  const [first, ...rest] = guarded
+  if (first?.role === 'system') {
+    return [
+      {
+        ...first,
+        content: `${SIMPLIFIED_CHINESE_GUARD}\n\n${first.content}`,
+      },
+      ...rest,
+    ]
+  }
+
+  return [
+    { role: 'system', content: SIMPLIFIED_CHINESE_GUARD },
+    ...guarded,
+  ]
+}
+
+function createThinkTagFilter() {
+  let inThinking = false
+  let pending = ''
+  const maxTagLength = '</think>'.length
+
+  return (chunk: string, flush = false): string => {
+    let input = pending + chunk
+    pending = ''
+    let output = ''
+
+    while (input.length > 0) {
+      if (inThinking) {
+        const endIndex = input.indexOf('</think>')
+        if (endIndex === -1) {
+          if (!flush) {
+            pending = input.slice(Math.max(0, input.length - maxTagLength + 1))
+          }
+          return output
+        }
+        input = input.slice(endIndex + '</think>'.length)
+        inThinking = false
+        continue
+      }
+
+      const startIndex = input.indexOf('<think>')
+      if (startIndex === -1) {
+        if (!flush && input.length >= maxTagLength) {
+          const safeLength = input.length - maxTagLength + 1
+          output += input.slice(0, safeLength)
+          pending = input.slice(safeLength)
+        } else if (flush) {
+          output += input
+        } else {
+          pending = input
+        }
+        return output
+      }
+
+      output += input.slice(0, startIndex)
+      input = input.slice(startIndex + '<think>'.length)
+      inThinking = true
+    }
+
+    return output
+  }
+}
+
 /* ------------------------------------------------------------
    Provider 配置（导出供设置面板使用）
    ------------------------------------------------------------ */
@@ -245,6 +326,7 @@ async function* streamOpenAICompatible(
 ): AsyncGenerator<string> {
   const { provider, apiKey, baseUrl, model, enableThinking, enableWebSearch, searchApiKey } = config
   const providerConfig = PROVIDER_CONFIGS[provider]
+  const guardedMessages = withChineseOutputGuard(messages)
 
   // 确定使用的模型（思考模式切换专用模型）
   let useModel = model || providerConfig.defaultModel
@@ -261,7 +343,7 @@ async function* streamOpenAICompatible(
   // 构建请求体
   const requestBody: Record<string, unknown> = {
     model: useModel,
-    messages,
+    messages: guardedMessages,
     stream: true,
   }
 
@@ -291,11 +373,11 @@ async function* streamOpenAICompatible(
   }
 
   // 非 Kimi 且有 Tavily API，使用智能搜索
-  let processedMessages = messages
+  let processedMessages = guardedMessages
   if (enableWebSearch && provider !== 'kimi' && searchApiKey) {
-    const searchResult = await performSmartSearch(config, messages)
+    const searchResult = await performSmartSearch(config, guardedMessages)
     if (searchResult) {
-      processedMessages = messages.map((m, i) =>
+      processedMessages = guardedMessages.map((m, i) =>
         i === 0 && m.role === 'system'
           ? { ...m, content: m.content + searchResult }
           : m
@@ -322,10 +404,15 @@ async function* streamOpenAICompatible(
 
   const decoder = new TextDecoder()
   let buffer = ''
+  const filterThinkTags = createThinkTagFilter()
 
   while (true) {
     const { done, value } = await reader.read()
-    if (done) break
+    if (done) {
+      const tail = filterThinkTags('', true)
+      if (tail) yield tail
+      break
+    }
 
     buffer += decoder.decode(value, { stream: true })
     const lines = buffer.split('\n')
@@ -338,7 +425,10 @@ async function* streamOpenAICompatible(
         try {
           const json = JSON.parse(data)
           const content = json.choices?.[0]?.delta?.content
-          if (content) yield content
+          if (content) {
+            const visibleContent = filterThinkTags(content)
+            if (visibleContent) yield visibleContent
+          }
         } catch {
           // 忽略解析错误
         }

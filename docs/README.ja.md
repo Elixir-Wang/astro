@@ -1,51 +1,21 @@
-# 紫微知道
+# 紫微命理分析系统文档
 
-<p align="center">
-  <img width="820" alt="紫微知道" src="./assets/logo.ja.svg" />
-</p>
+> 维护者与个人 IP：Jason Wang
 
-<p align="center">
-  <strong>現代的な紫微斗数チャート分析ツール</strong>
-</p>
+本文件名保留 `README.ja.md`，用于兼容旧链接；内容已统一改为简体中文。
 
-<p align="center">
-  精密な命盤作成 · AI 解釈 · 年運分析 · 相性診断 · ライフカーブ可視化
-</p>
+## 系统说明
 
-## 概要
+本项目以紫微斗数为基础，通过现代前端页面和 AI 模型，把传统命盘信息转化为更容易阅读的命理报告。
 
-紫微知道は、伝統的な紫微斗数の知識、モダンな Web UI、複数モデル対応の AI を組み合わせたセルフホスト可能なアプリです。
+## 紫微星盘如何用于命理
 
-命盤を表示するだけでなく、「理解しやすいこと」「使いやすいこと」「共有しやすいこと」を重視しています。
+系统先根据出生信息生成紫微命盘，再分析十二宫、主星、辅星、四化、大限和流年。AI 解读不会脱离命盘，而是基于本地知识库和命盘结构生成说明，让用户看到“为什么这样判断”。
 
-## 主な機能
+## 主要输出
 
-- **精密な命盤作成** - `iztro` ベースで 12 宮を含むチャートを生成
-- **AI 解釈** - 構造化された命盤分析を出力
-- **年運分析** - 月次トレンドまで含めた運勢推移
-- **相性診断** - 二人の命盤を比較して関係性を分析
-- **ライフカーブ** - 長期的な運勢の流れを可視化
-- **共有カード** - 共有向けの金言カードを生成
-
-## はじめに
-
-```bash
-git clone https://github.com/ruijayfeng/ziwei.git
-cd ziwei/app
-npm install
-npm run dev
-```
-
-## デプロイ
-
-### Vercel
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/ruijayfeng/ziwei&project-name=ziwei&root-directory=app)
-
-### Cloudflare Pages
-
-[![Deploy to Cloudflare Pages](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/ruijayfeng/ziwei)
-
-## 設定
-
-アプリ内の設定画面から LLM API を設定できます。OpenAI-compatible API に加えて、Kimi、Gemini、Claude、DeepSeek なども利用できます。
+- 本命盘综合解读
+- 指定年份的年度运势
+- 长期人生 K 线
+- 双人合盘关系分析
+- 分享图片和 PDF 报告

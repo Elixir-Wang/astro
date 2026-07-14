@@ -1,69 +1,62 @@
-# Development Progress
+# 开发进度
 
-> L2 | Parent: `AGENTS.md`
+> 层级：L2  
+> 父级文档：`AGENTS.md`  
+> 维护者与个人 IP：Jason Wang
 
-## Current State
+## 当前状态
 
-- Branch: `main`
-- Source repository: `ruijayfeng/ziwei`
-- Deployment mirror: `ruijayfeng/zwknows`
-- Vercel should remain connected to `zwknows/main`
-- Latest known synced commit: `ec34916707b85fc70adc208ceac6f4ebd15cce48`
-- Working tree was clean before this documentation task.
+- 项目形态：React + TypeScript + Vite 前端应用。
+- 核心方向：通过紫微斗数命盘生成命理分析体验。
+- 主要功能：命盘解读、年度运势、人生 K 线、双人合盘、分享卡片、PDF 下载。
+- 文档口径：所有 Markdown 文档统一使用简体中文，个人 IP 统一为 Jason Wang。
 
-## Recently Completed
+## 已完成能力
 
-- Added visible GitHub repository and MIT License links to the app shell.
-- Added true solar time correction support.
-- Added free-text birthplace matching.
-- Added local city and region coordinate dataset from `88250/city-geo`.
-- Added Vercel Analytics.
-- Added GitHub Actions workflow to sync `ziwei/main` to `zwknows/main`.
-- Added workflow validation test for `sync-zwknows.yml`.
-- Fixed sync workflow credential persistence by setting `persist-credentials: false`.
-- Confirmed workflow succeeds with a classic PAT stored as `ZWKNOWS_SYNC_TOKEN`.
+- 紫微斗数命盘生成与展示。
+- 出生信息录入。
+- 出生地匹配与真太阳时校正。
+- 本地结构化知识库和检索上下文。
+- 多模型 AI 解读接入。
+- 年度运势分析。
+- 双人合盘分析。
+- 人生 K 线可视化。
+- 分享卡片生成。
+- 命盘解读、年度运势、人生 K 线、双人合盘 PDF 下载。
 
-## Current Documentation Task
+## 最近变更
 
-Build a durable development documentation system so new sessions can understand
-the project quickly without rediscovering context. Documentation must be updated
-with each meaningful code change. GitHub issue and pull request templates now
-extend this rule to incoming work and review.
+- 优化 PDF 导出器，保留前端样式并提高报告可读性。
+- 为双人合盘增加 PDF 下载。
+- 为人生 K 线增加图表 PDF 下载。
+- 将 Markdown 文档统一整理为中文版。
+- 将个人 IP 和对外表达统一为 Jason Wang。
 
-## Known Verification Baseline
+## 验证基线
 
-Previously passed:
+建议在重要改动后运行：
 
 ```powershell
 cd app
 npm run lint
 npm run test
 npm run build
-npm run test -- sync-zwknows
 ```
 
-Known build note: Vite may report a large chunk warning. That warning was already
-known and is not by itself a failure.
+PDF 或分享图相关改动，还需要实际生成文件检查字号、分页、裁切和图表完整性。
 
-## Open Risks
+## 当前风险
 
-- `CLAUDE.md` currently reads as mojibake in this environment and should not be
-  treated as the primary agent entry point.
-- The birthplace matching experience depends on the quality and coverage of the
-  local coordinate dataset.
-- The deployment mirror sync depends on the GitHub secret `ZWKNOWS_SYNC_TOKEN`
-  retaining both `repo` and `workflow` permissions.
+- AI 报告质量依赖用户配置的模型和提示词上下文。
+- 出生地匹配依赖本地坐标数据覆盖范围。
+- PDF 导出基于浏览器截图，极长内容或复杂图表仍需要人工验收。
+- 命理内容应保持参考属性，不能包装成确定性承诺。
 
-## Next Useful Work
+## 下一步建议
 
-- Confirm Vercel deployment status after the next real `main` push.
-- Consider replacing or migrating the garbled `CLAUDE.md` once the new docs have
-  been accepted.
-- Add feature-level tests whenever true solar time or birthplace matching behavior
-  changes.
-- Use GitHub issue templates for new feature, bug, and internal development work.
-- Keep the in-app open source links pointed at the source repository unless the
-  public repository strategy changes.
+- 人工验收四类 PDF 报告的视觉效果。
+- 为 PDF 导出添加更稳定的分页策略。
+- 为人生 K 线增加摘要区，方便导出时不依赖用户选中单一年份。
+- 持续补充知识库，让 AI 解读更贴近紫微斗数术语和结构。
 
-[PROTOCOL]: Update this file after each feature, fix, release, deployment change,
-or notable verification run.
+[PROTOCOL] 每次功能、修复、发布、文档口径或验证结果发生变化时，更新本文件。

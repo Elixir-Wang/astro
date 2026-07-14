@@ -1,102 +1,78 @@
-# Ziwei Project Agent Guide
+# 紫微命理分析系统开发指南
 
-> L1 | Project constitution and startup map for agentic development.
+> 层级：L1  
+> 维护者与个人 IP：Jason Wang
 
-## Startup Protocol
+本文件是项目级开发入口。任何修改代码、文档、构建或部署流程的工作，都应先阅读本文件。
 
-Read these files before changing code:
+## 启动阅读顺序
 
-1. `AGENTS.md` - project rules, commands, current development contract.
-2. `docs/dev/progress.md` - current state, recent work, next risks.
-3. `docs/dev/project-map.md` - architecture, module ownership, data flow.
-4. `docs/dev/decisions.md` - decisions that must not be rediscovered.
-5. `app/AGENTS.md` - app-specific boundaries before touching `app/`.
+在修改代码前，建议依次阅读：
 
-If the task touches deployment, also read `docs/dev/workflow.md`.
+1. `AGENTS.md`：项目规则、命令和协作约定。
+2. `docs/dev/progress.md`：当前状态、近期改动和风险。
+3. `docs/dev/project-map.md`：模块结构、数据流和关键文件。
+4. `docs/dev/decisions.md`：长期有效的技术与产品决策。
+5. `app/AGENTS.md`：前端应用目录的具体开发边界。
 
-## Project Position
+如果任务涉及部署或发布，还需要阅读 `docs/dev/workflow.md`。
 
-Ziwei is a React + TypeScript + Vite Zi Wei Dou Shu charting application. It
-combines chart generation, true solar time correction, birthplace coordinate
-matching, structured knowledge retrieval, AI interpretation, and deployment
-through a mirrored Vercel repository.
+## 项目定位
 
-## Repository Map
+紫微命理分析系统是一个 React + TypeScript + Vite 应用。它结合紫微斗数排盘、真太阳时校正、出生地匹配、本地命理知识库、AI 解读和 PDF 导出，提供命盘解读、年度运势、人生 K 线和双人合盘等功能。
 
-<directory>
-app/ - Web application source, tests, build config, and frontend assets.
-docs/ - User-facing docs, licenses, plans, and development memory.
-01-* / - Domain reference notes for chart calculation.
-02-* / - Domain reference notes for stars.
-03-* / - Domain reference notes for palaces.
-04-* / - Domain reference notes for sihua.
-05-* / - Domain reference notes for pattern judgment.
-06-* / - Domain reference notes for fortune cycles.
-99-* / - Source and reference collection.
-.github/workflows/ - CI and repository synchronization automation.
-</directory>
+## 目录地图
 
-<config>
-app/package.json - npm scripts and frontend dependencies.
-app/vite.config.ts - Vite build and test configuration.
-.github/workflows/sync-zwknows.yml - Mirrors `ruijayfeng/ziwei/main` to `ruijayfeng/zwknows/main`.
-</config>
+```text
+app/                  前端应用、测试、构建配置和静态资源
+docs/                 项目说明、开发记忆、计划文档和许可证
+docs/dev/             开发流程、项目结构、决策和进度
+docs/plans/           产品设计与规划文档
+```
 
-## Commands
+## 常用命令
 
-Run from `app/` unless noted:
+从 `app/` 目录运行：
 
 ```powershell
 npm run dev
 npm run lint
 npm run test
 npm run build
-npm run test -- sync-zwknows
 ```
 
-Useful repository checks from root:
+从仓库根目录可检查：
 
 ```powershell
 git status --short --branch
 git log --oneline -n 8
-git ls-remote origin refs/heads/main
-git ls-remote zwknows refs/heads/main
 ```
 
-## Documentation Is Code
+## 文档即代码
 
-Any meaningful code change must update documentation in the same work unit.
-This is a project rule, not optional cleanup.
+有意义的功能、行为、架构、流程或产品表达变更，都需要同步更新文档。
 
-Update the nearest matching document:
+对应关系：
 
-- Behavior, product state, or development progress changes: `docs/dev/progress.md`
-- Architecture, module ownership, or data flow changes: `docs/dev/project-map.md`
-- Long-lived technical or product decision changes: `docs/dev/decisions.md`
-- Build, test, release, GitHub, or Vercel flow changes: `docs/dev/workflow.md`
-- App module boundaries or important app files change: `app/AGENTS.md`
-- Top-level structure or project contract changes: this `AGENTS.md`
+- 功能状态、近期进度、风险：`docs/dev/progress.md`
+- 模块结构、数据流、关键文件：`docs/dev/project-map.md`
+- 长期决策：`docs/dev/decisions.md`
+- 构建、测试、部署、发布流程：`docs/dev/workflow.md`
+- 前端应用边界：`app/AGENTS.md`
+- 项目级规则：本文件
 
-A change is not complete until code, tests, and documentation agree.
+## 工程规则
 
-## Engineering Rules
+- 先阅读再修改。
+- 保持改动范围贴合用户请求。
+- 不主动回滚用户已有改动。
+- 计算逻辑优先放在 `app/src/lib/`。
+- UI 组件尽量只负责展示和交互编排。
+- 涉及用户可见行为时，优先运行构建并在浏览器中验证。
+- 涉及命理算法、真太阳时或出生地匹配时，应补充或运行相关测试。
 
-- Inspect before editing.
-- Keep changes scoped to the user request.
-- Preserve existing behavior unless the user explicitly accepts a breaking change.
-- Prefer simple data structures over special-case branching.
-- Do not revert user changes unless explicitly asked.
-- For frontend changes, verify visual behavior in a browser when practical.
-- For business logic changes, add or update focused tests.
-- For deployment automation changes, test the workflow file or the command path that
-  exercises it.
+## Jason Wang 口径
 
-## Current Deployment Model
+项目对外说明、README、产品介绍和个人 IP 统一使用 **Jason Wang**。如出现旧仓库、旧作者名或其他个人品牌，应优先替换为 Jason Wang。
 
-`ruijayfeng/ziwei` is the source repository. `ruijayfeng/zwknows` is the
-deployment mirror used by Vercel. Pushes to `ziwei/main` trigger a GitHub Actions
-workflow that force-with-lease syncs `zwknows/main` using the
-`ZWKNOWS_SYNC_TOKEN` repository secret.
-
-[PROTOCOL]: Update this file when the top-level architecture, commands, deployment
-model, or documentation contract changes.
+[PROTOCOL] 当项目结构、命令、部署模型或文档规则变化时，更新本文件。

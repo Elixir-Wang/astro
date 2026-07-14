@@ -3,11 +3,12 @@
    基于流年盘分析当年运势
    ============================================================ */
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { useChartStore, useSettingsStore, useContentCacheStore } from '@/stores'
 import { streamChat, type ChatMessage, type LLMConfig } from '@/lib/llm'
+import { exportElementToPdf } from '@/lib/export-pdf'
 import { extractKnowledge, buildPromptContext } from '@/knowledge'
 import { buildGuidancePromptContext } from '@/knowledge-db'
 import { Button, Select } from '@/components/ui'
@@ -187,7 +188,9 @@ export function YearlyFortune() {
   const [year, setYear] = useState(currentYear)
   const [fortune, setFortune] = useState(yearlyFortune[currentYear] || '')
   const [loading, setLoading] = useState(false)
+  const [exportingPdf, setExportingPdf] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const reportRef = useRef<HTMLDivElement>(null)
 
   // 切换年份时加载缓存
   const handleYearChange = useCallback((newYear: number) => {
@@ -267,6 +270,22 @@ ${guidanceContext}
       setLoading(false)
     }
   }, [chart, birthInfo, year, provider, currentSettings, enableThinking, enableWebSearch, searchApiKey, setYearlyFortune])
+
+  const handleDownloadPdf = useCallback(async () => {
+    if (!reportRef.current) return
+
+    setExportingPdf(true)
+    try {
+      await exportElementToPdf(reportRef.current, {
+        filename: `紫微年度运势-${year}.pdf`,
+        title: `紫微年度运势 ${year}`,
+      })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'PDF 生成失败，请重试')
+    } finally {
+      setExportingPdf(false)
+    }
+  }, [year])
 
   if (!chart) return null
 
@@ -377,20 +396,36 @@ ${guidanceContext}
 
         {/* 运势内容 - 书法字体 + Markdown 渲染 */}
         {fortune && (
-          <div
-            className="
-              prose prose-invert max-w-none
-              text-text-secondary text-lg lg:text-xl leading-loose
-            "
-            style={{ fontFamily: 'var(--font-brush)' }}
-          >
-            <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
-              components={MarkdownComponents}
+          <>
+            {!loading && (
+              <div className="flex justify-end mb-4">
+                <Button
+                  onClick={handleDownloadPdf}
+                  disabled={exportingPdf}
+                  size="sm"
+                  variant="ghost"
+                >
+                  {exportingPdf ? '生成 PDF 中...' : '下载 PDF'}
+                </Button>
+              </div>
+            )}
+
+            <div
+              ref={reportRef}
+              className="
+                prose prose-invert max-w-none
+                text-text-secondary text-lg lg:text-xl leading-loose
+              "
+              style={{ fontFamily: 'var(--font-brush)' }}
             >
-              {fortune}
-            </ReactMarkdown>
-          </div>
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                components={MarkdownComponents}
+              >
+                {fortune}
+              </ReactMarkdown>
+            </div>
+          </>
         )}
       </div>
     </div>

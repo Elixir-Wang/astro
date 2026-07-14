@@ -120,6 +120,16 @@ const DEFAULT_PROVIDER_SETTINGS: ProviderSettings = {
   customModel: '',
 }
 
+const ENV_DEFAULT_PROVIDER = (
+  import.meta.env.VITE_DEFAULT_LLM_PROVIDER || 'kimi'
+) as ModelProvider
+
+const ENV_DEFAULT_CUSTOM_SETTINGS: ProviderSettings = {
+  apiKey: import.meta.env.VITE_MINIMAX_API_KEY || import.meta.env.VITE_DEFAULT_LLM_API_KEY || '',
+  customBaseUrl: import.meta.env.VITE_MINIMAX_BASE_URL || import.meta.env.VITE_DEFAULT_LLM_BASE_URL || '',
+  customModel: import.meta.env.VITE_MINIMAX_MODEL || import.meta.env.VITE_DEFAULT_LLM_MODEL || '',
+}
+
 interface SettingsState {
   provider: ModelProvider
   providerSettings: Record<ModelProvider, ProviderSettings>
@@ -140,13 +150,13 @@ interface SettingsState {
 export const useSettingsStore = create<SettingsState>()(
   persist(
     (set, get) => ({
-      provider: 'kimi',
+      provider: ENV_DEFAULT_PROVIDER,
       providerSettings: {
         kimi: { ...DEFAULT_PROVIDER_SETTINGS },
         gemini: { ...DEFAULT_PROVIDER_SETTINGS },
         claude: { ...DEFAULT_PROVIDER_SETTINGS },
         deepseek: { ...DEFAULT_PROVIDER_SETTINGS },
-        custom: { ...DEFAULT_PROVIDER_SETTINGS },
+        custom: { ...DEFAULT_PROVIDER_SETTINGS, ...ENV_DEFAULT_CUSTOM_SETTINGS },
       },
       enableThinking: false,
       enableWebSearch: false,
@@ -175,6 +185,25 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: 'ziwei-settings',
+      merge: (persistedState, currentState) => {
+        const persisted = persistedState as Partial<SettingsState> | undefined
+        const persistedProviderSettings = persisted?.providerSettings || currentState.providerSettings
+
+        return {
+          ...currentState,
+          ...persisted,
+          provider: ENV_DEFAULT_PROVIDER,
+          providerSettings: {
+            ...currentState.providerSettings,
+            ...persistedProviderSettings,
+            custom: {
+              ...currentState.providerSettings.custom,
+              ...persistedProviderSettings.custom,
+              ...ENV_DEFAULT_CUSTOM_SETTINGS,
+            },
+          },
+        }
+      },
     }
   )
 )

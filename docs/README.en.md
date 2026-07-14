@@ -1,51 +1,27 @@
-# Ziwei Knows
+# 紫微命理分析系统文档
 
-<p align="center">
-  <img width="820" alt="Ziwei Knows" src="./assets/logo.en.svg" />
-</p>
+> 维护者与个人 IP：Jason Wang
 
-<p align="center">
-  <strong>A modern Zi Wei Dou Shu chart analysis tool</strong>
-</p>
+本文件名保留 `README.en.md`，用于兼容旧链接；内容已统一改为简体中文。
 
-<p align="center">
-  Precise charting · AI interpretation · yearly trends · compatibility reading · life timeline
-</p>
+## 项目简介
 
-## Overview
+紫微命理分析系统通过紫微斗数命盘进行结构化命理分析。用户输入出生信息后，系统会完成真太阳时校正、命盘生成、知识库检索和 AI 解读，最终输出可阅读、可分享、可下载的报告。
 
-Ziwei Knows combines traditional Zi Wei Dou Shu knowledge, modern web interaction, and multi-model AI into a self-hostable application.
+## 分析模块
 
-It is designed to be readable, useful, and easy to share, not just a chart viewer.
+- 本命盘解读：分析命宫、身宫、三方四正、事业、财运、情感、人际和健康。
+- 年度运势：结合流年四化、大限与月份节奏，给出年度行动建议。
+- 双人合盘：比较两张命盘的互动关系和相处方式。
+- 人生 K 线：把长期运势做成图表，帮助用户识别关键阶段。
+- PDF 报告：将分析结果整理为可下载文件。
 
-## Features
-
-- **Precise charting** - Built on `iztro` with full 12-palace configuration
-- **AI interpretation** - Structured chart analysis with multi-model support
-- **Yearly trends** - Monthly and annual fortune analysis
-- **Compatibility reading** - Dual-chart relationship analysis
-- **Life timeline** - Long-term fortune visualization
-- **Share cards** - Generate shareable destiny quote cards
-
-## Getting Started
+## 使用方式
 
 ```bash
-git clone https://github.com/ruijayfeng/ziwei.git
-cd ziwei/app
+cd app
 npm install
 npm run dev
 ```
 
-## Deployment
-
-### Vercel
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/ruijayfeng/ziwei&project-name=ziwei&root-directory=app)
-
-### Cloudflare Pages
-
-[![Deploy to Cloudflare Pages](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/ruijayfeng/ziwei)
-
-## Configuration
-
-Open the in-app settings to configure your LLM API. OpenAI-compatible endpoints are supported, along with Kimi, Gemini, Claude, and DeepSeek.
+打开本地开发地址后，按页面提示录入信息并生成对应报告。
