@@ -7,14 +7,14 @@
 
 @theme {
   /* 主色调 - 深邃夜空 */
-  --color-night: #0f0f23;
-  --color-night-light: #1a1b3a;
-  --color-night-lighter: #252747;
+  --color-night: #07091c;
+  --color-night-light: #0d1230;
+  --color-night-lighter: #1b2050;
 
   /* 紫微星色 - 更偏紫的皇家气质 */
-  --color-star: #7c3aed;
-  --color-star-light: #a78bfa;
-  --color-star-dark: #6d28d9;
+  --color-star: #5f4ab8;
+  --color-star-light: #a08cf2;
+  --color-star-dark: #43328f;
 
   /* 真金色 - 奢华命理风 */
   --color-gold: #D4AF37;
@@ -63,9 +63,9 @@ body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(ellipse at 20% 0%, rgba(124, 58, 237, 0.15) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 100%, rgba(212, 175, 55, 0.1) 0%, transparent 50%),
-    linear-gradient(135deg, var(--color-night) 0%, var(--color-night-light) 50%, var(--color-night) 100%);
+    radial-gradient(ellipse at 4% 70%, rgba(71, 42, 145, 0.24) 0%, transparent 32%),
+    radial-gradient(ellipse at 96% 24%, rgba(42, 61, 144, 0.2) 0%, transparent 30%),
+    linear-gradient(135deg, #07091c 0%, #0d1230 52%, #07091c 100%);
   color: var(--color-text);
 }
 

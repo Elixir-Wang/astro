@@ -10,6 +10,7 @@
 import { useState } from 'react'
 import { useChartStore } from '@/stores'
 import type { BirthInfo, FunctionalAstrolabe } from '@/lib/astro'
+import { AstrolabeWheel } from './AstrolabeWheel'
 
 /* ------------------------------------------------------------
    十二宫位置映射
@@ -118,9 +119,9 @@ function StarTag({ star, showBrightness = true }: StarTagProps) {
   return (
     <span
       className={`
-        inline-flex items-center gap-0.5 text-[11px] px-1 py-0.5 rounded
+        inline-flex items-center gap-0.5 text-[10px] px-1 py-0.5 rounded-md
         transition-all duration-200
-        ${hasMutagen ? mutagenStyle + ' font-medium' : 'bg-white/5 text-text-secondary hover:bg-white/10'}
+        ${hasMutagen ? mutagenStyle + ' font-medium' : 'bg-[#252954]/75 text-text-secondary hover:bg-[#303467]'}
       `}
     >
       {name}
@@ -151,28 +152,28 @@ function PalaceCard({
     <div
       onClick={onClick}
       className={`
-        group relative p-2 lg:p-3 h-full min-h-[130px] lg:min-h-[170px] flex flex-col
-        bg-white/[0.03] backdrop-blur-sm
-        border border-white/[0.06] rounded-xl
+        group relative p-2 lg:p-2.5 h-full min-h-[112px] lg:min-h-[136px] flex flex-col
+        bg-gradient-to-br from-[#1a1c46]/90 via-[#121737]/92 to-[#10132e]/95 backdrop-blur-sm
+        border border-[#5e56a2]/35 rounded-[11px]
         transition-all duration-300 cursor-pointer
-        hover:bg-white/[0.06] hover:border-white/[0.12]
-        ${isLife ? 'ring-1 ring-gold/50 bg-gold/[0.03]' : ''}
-        ${isBody ? 'ring-1 ring-star/50 bg-star/[0.03]' : ''}
-        ${isSelected ? 'ring-2 ring-star' : ''}
+        hover:bg-[#202452] hover:border-[#8d7dde]/70 hover:shadow-[0_0_22px_rgba(104,87,201,0.18)]
+        ${isLife ? 'ring-1 ring-gold/80 border-gold/50 shadow-[0_0_18px_rgba(212,175,55,0.12)]' : ''}
+        ${isBody ? 'ring-1 ring-star-light/80 border-star-light/50 shadow-[0_0_18px_rgba(167,139,250,0.12)]' : ''}
+        ${isSelected ? 'ring-2 ring-star-light shadow-[0_0_26px_rgba(167,139,250,0.3)]' : ''}
       `}
     >
       {/* 宫位头部: 宫干支 + 宫名 + 大限 */}
       <div className="flex items-center justify-between mb-1.5 text-[10px]">
-        <span className="text-text-muted font-mono">{stem}{branch}</span>
+        <span className="text-[#aaa5d1] font-mono">{stem}{branch}</span>
         <div className="flex items-center gap-1">
           {decadalRange && (
-            <span className="text-star-light/60 font-mono">{decadalRange}</span>
+            <span className="text-[#a79cdb] font-mono">{decadalRange}</span>
           )}
           <span className={`
-            px-1 py-0.5 rounded font-medium
+            px-1.5 py-0.5 rounded font-medium text-[12px]
             ${isLife ? 'bg-gold/20 text-gold' : ''}
             ${isBody ? 'bg-star/20 text-star-light' : ''}
-            ${!isLife && !isBody ? 'text-text-secondary' : ''}
+            ${!isLife && !isBody ? 'text-[#e1def2]' : ''}
           `}>
             {name}
           </span>
@@ -195,9 +196,9 @@ function PalaceCard({
 
       {/* 杂曜 */}
       {adjectiveStars.length > 0 && (
-        <div className="flex flex-wrap gap-0.5 mb-1 flex-1">
+        <div className="flex flex-wrap gap-0.5 mb-1">
           {adjectiveStars.map((name, i) => (
-            <span key={i} className="text-[9px] px-1 py-0.5 rounded bg-white/[0.03] text-text-muted/70">
+            <span key={i} className="text-[9px] px-1.5 py-0.5 rounded bg-[#1d2148] text-[#7779a7]">
               {name}
             </span>
           ))}
@@ -205,7 +206,7 @@ function PalaceCard({
       )}
 
       {/* 底部: 十二神 */}
-      <div className="flex justify-between text-[9px] text-text-muted/60 mt-auto pt-1 border-t border-white/[0.04]">
+      <div className="flex justify-between text-[9px] text-[#7779a7] mt-auto pt-1.5 border-t border-[#575488]/30">
         <span>{changsheng12}</span>
         <span>{boshi12}</span>
       </div>
@@ -231,74 +232,64 @@ function CenterInfo({ chart, solarDate, gender, birthInfo }: CenterInfoProps) {
   const resolvedTime = birthInfo.resolvedBirthTime
   const showCorrection = birthInfo.trueSolarEnabled && resolvedTime?.applied
   const showUnmatched = birthInfo.trueSolarEnabled && birthInfo.birthplace && !resolvedTime?.applied
+  const wheelPalaces = (chart.palaces || []).map((palace) => ({
+    branch: palace.earthlyBranch as string,
+    name: palace.name as string,
+    majorStars: (palace.majorStars || []).map((star) => ({ name: star.name as string })),
+  }))
 
   return (
     <div className="
-      relative h-full min-h-[280px] lg:min-h-[360px] p-3 lg:p-4
-      flex flex-col items-center justify-center
-      bg-gradient-to-br from-white/[0.04] to-white/[0.02]
-      backdrop-blur-md border border-white/[0.08] rounded-xl
+      relative h-full min-h-[250px] lg:min-h-[280px] p-2.5 lg:p-3 pb-2
+      flex flex-col items-center justify-between overflow-hidden
+      bg-[radial-gradient(circle_at_50%_42%,rgba(71,67,145,0.32),transparent_38%),linear-gradient(135deg,rgba(26,28,70,0.96),rgba(8,13,39,0.98))]
+      backdrop-blur-md border border-gold/45 rounded-[11px]
+      shadow-[inset_0_0_40px_rgba(80,68,170,0.12),0_0_26px_rgba(212,175,55,0.08)]
     ">
-      {/* 背景装饰 */}
-      <div className="absolute inset-0 opacity-[0.02]">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-28 h-28 rounded-full border-2 border-white" />
-      </div>
+      <div className="absolute inset-0 pointer-events-none opacity-80 [background-image:radial-gradient(ellipse_at_50%_40%,rgba(54,42,119,0.32),transparent_42%),radial-gradient(circle_at_16%_26%,rgba(255,255,255,0.8)_0_1px,transparent_1.5px),radial-gradient(circle_at_82%_22%,rgba(244,208,63,0.8)_0_1px,transparent_1.5px),radial-gradient(circle_at_74%_76%,rgba(167,139,250,0.8)_0_1px,transparent_1.5px)] [background-size:auto,110px_90px,170px_140px,145px_130px]" />
 
-      {/* 标题 */}
-      <h3 className="
-        text-lg lg:text-xl font-semibold mb-3
-        bg-gradient-to-r from-gold via-gold-light to-gold bg-clip-text text-transparent
-      " style={{ fontFamily: 'var(--font-serif)' }}>
+      <h3 className="relative z-10 text-lg lg:text-xl font-semibold tracking-[0.08em] text-gold drop-shadow-[0_0_12px_rgba(244,208,63,0.28)]" style={{ fontFamily: 'var(--font-serif)' }}>
         紫微斗数命盘
       </h3>
 
-      {/* 信息列表 */}
-      <div className="text-xs lg:text-sm text-text-secondary space-y-1.5 text-center">
-        <p><span className="text-text-muted">阳历</span> <span className="text-text">{solarDate}</span></p>
-        <p><span className="text-text-muted">农历</span> <span className="text-text">{chart.lunarDate}</span></p>
-        <p><span className="text-text-muted">干支</span> <span className="text-text font-mono">{chart.chineseDate}</span></p>
-        <p><span className="text-text-muted">时辰</span> <span className="text-text">{chart.time} {chart.timeRange}</span></p>
-        {showCorrection && resolvedTime && (
-          <p>
-            <span className="text-text-muted">真太阳时</span>{' '}
-            <span className="text-gold">
-              {resolvedTime.location?.name} {formatTime(resolvedTime.hour, resolvedTime.minute)}
-              {resolvedTime.originalShichen !== resolvedTime.correctedShichen
-                ? `，${resolvedTime.originalShichen}校正为${resolvedTime.correctedShichen}`
-                : '，时辰不变'}
-            </span>
-          </p>
-        )}
-        {showUnmatched && (
-          <p>
-            <span className="text-text-muted">真太阳时</span>{' '}
-            <span className="text-text-muted">未匹配出生地，按原时辰排盘</span>
-          </p>
-        )}
-        <p><span className="text-text-muted">性别</span> <span className="text-text">{gender}</span></p>
-        {nayin && (
-          <p><span className="text-text-muted">纳音</span> <span className="text-gold">{nayin}</span></p>
-        )}
+      <div className="relative z-10 flex w-full flex-1 items-center justify-center">
+        <div className="absolute left-1 top-1/2 hidden -translate-y-1/2 space-y-5 text-sm lg:block">
+          <p><span className="block text-[#8e91bd]">阳历</span><span className="text-base text-white">{solarDate}</span></p>
+          <p><span className="block text-[#8e91bd]">农历</span><span className="text-base text-white">{chart.lunarDate}</span></p>
+          <p><span className="block text-[#8e91bd]">干支</span><span className="text-base font-mono text-white">{chart.chineseDate}</span></p>
+        </div>
+
+        <div className="absolute right-1 top-1/2 hidden -translate-y-1/2 space-y-5 text-right text-sm lg:block">
+          <p><span className="block text-[#8e91bd]">时辰</span><span className="text-base text-white">{chart.time} {chart.timeRange}</span></p>
+          <p><span className="block text-[#8e91bd]">性别</span><span className="text-base text-white">{gender}</span></p>
+          {nayin && <p><span className="block text-[#8e91bd]">纳音</span><span className="text-base text-gold">{nayin}</span></p>}
+        </div>
+
+        <AstrolabeWheel palaces={wheelPalaces} />
       </div>
 
-      {/* 五行局 + 命主身主 */}
-      <div className="mt-3 pt-3 border-t border-white/[0.06] w-full">
-        <div className="flex justify-center gap-2 mb-2">
-          <span className="
-            px-2 py-0.5 rounded-full text-xs
-            bg-gradient-to-r from-star/20 to-gold/20
-            text-star-light font-medium border border-star/20
-          ">
+      <div className="relative z-10 w-full pb-0 text-xs">
+        {showCorrection && resolvedTime && (
+          <p className="mb-1 text-[10px] text-gold/80">
+            真太阳时：{resolvedTime.location?.name} {formatTime(resolvedTime.hour, resolvedTime.minute)}
+            {resolvedTime.originalShichen !== resolvedTime.correctedShichen ? `，${resolvedTime.originalShichen}校正为${resolvedTime.correctedShichen}` : '，时辰不变'}
+          </p>
+        )}
+        {showUnmatched && <p className="mb-1 text-[10px] text-[#8e91bd]">真太阳时未匹配出生地，按原时辰排盘</p>}
+        <div className="relative mx-auto h-[68px] w-full max-w-[360px]">
+          <div className="absolute inset-x-0 top-3 flex h-[46px] items-center justify-center rounded-[50%] border border-gold/35 bg-[#0b0d2b]/40 px-6 shadow-[inset_0_0_18px_rgba(95,74,184,0.16)]">
+            <div className="flex justify-center gap-5">
+              <p><span className="text-[#8e91bd]">身主</span> <span className="text-white">{chart.body}</span></p>
+              <p><span className="text-[#8e91bd]">生肖</span> <span className="text-white">{chart.zodiac}</span></p>
+              <p><span className="text-[#8e91bd]">星座</span> <span className="text-white">{chart.sign}</span></p>
+            </div>
+          </div>
+          <div className="absolute left-1/2 top-0 -translate-x-1/2 rounded-full border border-star/50 bg-[#352766]/95 px-3 py-0.5 shadow-[0_0_12px_rgba(133,92,223,0.25)]">
+            <span className="text-star-light">命主</span> <span className="font-semibold text-gold">{chart.soul}</span>
+          </div>
+          <span className="absolute bottom-0 left-1/2 -translate-x-1/2 rounded-full border border-star/55 bg-gradient-to-r from-[#3f2d78] via-[#56348a] to-[#3f2d78] px-5 py-0.5 font-medium text-star-light shadow-[0_0_14px_rgba(126,78,209,0.35)]">
             {chart.fiveElementsClass}
           </span>
-        </div>
-        <div className="flex justify-center gap-4 text-xs">
-          <p><span className="text-text-muted">命主</span> <span className="text-gold">{chart.soul}</span></p>
-          <p><span className="text-text-muted">身主</span> <span className="text-star-light">{chart.body}</span></p>
-        </div>
-        <div className="flex justify-center gap-4 text-xs mt-1">
-          <p><span className="text-text-muted">生肖</span> <span className="text-text">{chart.zodiac}</span></p>
-          <p><span className="text-text-muted">星座</span> <span className="text-text">{chart.sign}</span></p>
         </div>
       </div>
     </div>
@@ -385,11 +376,10 @@ export function ChartDisplay() {
 
   return (
     <div className="
-      relative p-3 lg:p-6
-      bg-gradient-to-br from-white/[0.04] to-transparent
-      backdrop-blur-xl border border-white/[0.08] rounded-2xl
-      shadow-[0_8px_32px_rgba(0,0,0,0.3)]
-      max-w-6xl mx-auto
+      relative w-full p-2.5 lg:p-3
+      bg-gradient-to-br from-[#111537]/65 to-[#090d27]/50
+      backdrop-blur-xl border border-[#4a4788]/35 rounded-xl
+      shadow-[0_8px_32px_rgba(0,0,0,0.38)]
     ">
       {/* 顶部发光线 */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/3 h-px bg-gradient-to-r from-transparent via-star/50 to-transparent" />
@@ -415,7 +405,7 @@ export function ChartDisplay() {
       </div>
 
       {/* 图例 */}
-      <div className="flex flex-wrap items-center justify-center gap-4 mt-3 pt-3 border-t border-white/[0.06] text-[10px]">
+      <div className="flex flex-wrap items-center justify-center gap-3 mt-2 pt-2 border-t border-[#4a4788]/30 text-[10px] text-[#8585ae]">
         <div className="flex items-center gap-1">
           <span className="w-2 h-2 rounded-full bg-gold" />
           <span className="text-text-muted">命宫</span>

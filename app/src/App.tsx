@@ -3,7 +3,7 @@
    高级玻璃态设计 + 精致导航交互
    ============================================================ */
 
-import { useState, type ReactNode } from 'react'
+import { useLayoutEffect, useState, type ReactNode } from 'react'
 import { Analytics } from '@vercel/analytics/react'
 import { BirthForm } from '@/components/BirthForm'
 import { ChartDisplay } from '@/components/chart'
@@ -31,6 +31,10 @@ export default function App() {
   const { chart } = useChartStore()
   const [showSettings, setShowSettings] = useState(false)
   const [activeTab, setActiveTab] = useState<TabType>('chart')
+
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+  }, [chart])
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -209,7 +213,7 @@ export default function App() {
 
       {/* 主内容 */}
       <main className="flex-1 px-4 lg:px-12 py-8 pb-24 md:pb-8">
-        <div className="max-w-[1600px] mx-auto">
+        <div className="w-full max-w-[1720px] mx-auto">
           {/* 命盘解读标签 */}
           {activeTab === 'chart' && (
             !chart ? (
@@ -217,14 +221,14 @@ export default function App() {
                 <BirthForm />
               </div>
             ) : (
-              <div className="animate-fade-in space-y-8">
+              <div className="animate-fade-in space-y-6">
                 {/* 命盘 - 横向展开 */}
                 <div className="w-full">
                   <ChartDisplay />
                 </div>
 
                 {/* AI 解读 - 下方展示，与命盘等宽 */}
-                <div className="w-full max-w-6xl mx-auto">
+                <div className="w-full">
                   <AIInterpretation />
                 </div>
 

@@ -41,6 +41,8 @@ docs/plans/               产品设计文档
 
 - `app/src/components/BirthForm.tsx`：出生信息录入、出生地和真太阳时入口。
 - `app/src/components/chart/ChartDisplay.tsx`：命盘展示。
+- `app/src/components/chart/AstrolabeWheel.tsx`：中央星盘 SVG 展示，只消费命盘数据，不参与排盘计算。
+- `app/src/components/chart/astrolabeGeometry.ts`：中央星盘十二地支的固定角度映射。
 - `app/src/components/AIInterpretation.tsx`：本命盘 AI 解读。
 - `app/src/components/fortune/YearlyFortune.tsx`：年度运势。
 - `app/src/components/kline/LifeKLine.tsx`：人生 K 线。
